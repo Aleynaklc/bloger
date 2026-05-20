@@ -1,0 +1,69 @@
+<!-- app/templates/create_post.html -->
+{% extends "base.html" %}
+{% block title %}Yeni Yazı - SmartWrites{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-10">
+    <div class="card p-4">
+      <h3>Yeni Yazı Oluştur</h3>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.title.label(class="form-label") }}
+          {{ form.title(class="form-control form-control-lg") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.body.label(class="form-label") }}
+          {{ form.body(class="form-control", id="markdown-editor") }}
+          <small class="text-muted">Markdown desteklenir. Kod bloğu için ``` kullan.</small>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            {{ form.tags_string.label(class="form-label") }}
+            {{ form.tags_string(class="form-control") }}
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 align-items-center">
+          <div>{{ form.project_status.label(class="form-label") }} {{ form.project_status(class="form-select") }}</div>
+          <div>{{ form.status.label(class="form-label") }} {{ form.status(class="form-select") }}</div>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (typeof SimpleMDE !== 'undefined') {
+            const editor = new SimpleMDE({
+              element: document.getElementById("markdown-editor"),
+              spellChecker: true,
+              autosave: { enabled: true, unique_id: "post_draft_autosave" },
+              uploadImage: true,
+              imagePathAbsolute: true,
+              imageUploadFunction: (file, onSuccess, onError) => {
+                  const formData = new FormData();
+                  formData.append("image", file);
+                  const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+
+                  fetch('{{ url_for("blog.upload_image") }}', {
+                      method: 'POST',
+                      body: formData,
+                      headers: { 'X-CSRFToken': csrfToken }
+                  })
+                  .then(response => {
+                      if (!response.ok) { throw new Error('Yükleme başarısız.'); }
+                      return response.json();
+                  })
+                  .then(data => { if (data.url) { onSuccess(data.url); } else { onError("Sunucudan URL alınamadı."); } })
+                  .catch(error => { onError(error.message); });
+              },
+            });
+          }
+        });
+      </script>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

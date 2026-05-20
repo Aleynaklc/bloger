@@ -1,0 +1,8 @@
+Merhaba {{ subscriber_name }}!
+
+SmartBloger'da yeni bir yazı yayınlandı: "{{ post_title }}".
+
+Okumak için buraya tıklayın: {{ post_url }}
+
+Keyifli okumalar dileriz!
+SmartBloger Ekibi

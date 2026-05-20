@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+env/
+.env/
+ENV/
+
+# Database
+*.sqlite3
+*.db
+smartwrites_dev.db
+
+# Environment variables
+.env
+
+# IDE and Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Flask session / logs
+logs/
+
+# User uploaded files
+/app/static/uploads/

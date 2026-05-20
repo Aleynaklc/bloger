@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SmartWrites{% endblock %}
+
+{% block content %}
+  <div class="mb-4 border-bottom">
+    <h1>🏆 {{ title }}</h1>
+    <p class="lead">Platformdaki en etkili üreticiler ve aldıkları toplam etkileşim (Destek + Değerlendirme).</p>
+  </div>
+  
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th class="text-center" style="width: 80px;">Sıra</th>
+              <th>Influencer</th>
+              <th class="text-center">Fikir Sayısı</th>
+              <th class="text-center">Etkileşim Skoru</th>
+              <th class="text-center" style="width: 140px;">Eylem</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td class="text-center fs-5 fw-bold text-muted">#{{ loop.index }}</td>
+                <td>
+                  <div class="d-flex align-items-center py-2">
+                    <img src="https://www.gravatar.com/avatar/{{ user.email|default('')|lower|trim|hashlib_md5 }}?s=40&d=identicon" class="rounded-circle me-3" width="40" height="40" alt="avatar">
+                    <div>
+                      <a href="{{ url_for('blog.author_profile', user_id=user.id) }}" class="text-decoration-none fw-bold text-dark">{{ user.name or user.email }}</a>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center"><span class="badge bg-secondary rounded-pill">{{ user.total_posts }}</span></td>
+                <td class="text-center fs-5 fw-bold text-primary">{{ user.total_score }}</td>
+                <td class="text-center">
+                  {% if current_user.is_authenticated and user.id != current_user.id %}
+                    {% if current_user.is_following(user) %}
+                      <form action="{{ url_for('blog.unfollow', user_id=user.id) }}" method="POST" style="margin:0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Takipten Çık</button>
+                      </form>
+                    {% else %}
+                      <form action="{{ url_for('blog.follow', user_id=user.id) }}" method="POST" style="margin:0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Takip Et</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">Henüz veri bulunmuyor.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

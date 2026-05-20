@@ -1,0 +1,10 @@
+<!-- app/templates/dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Dashboard - SmartWrites{% endblock %}
+{% block content %}
+<h3>Dashboard</h3>
+<p>Hoş geldin, {{ current_user.name or current_user.email }}. Aşağıda senin yazıların:</p>
+<a class="btn btn-success mb-3" href="{{ url_for('blog.create_post') }}">Yeni Yazı</a>
+
+{% include 'my_posts.html' %}
+{% endblock %}

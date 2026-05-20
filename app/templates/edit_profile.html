@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SmartWrites{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="card-title">{{ title }}</h3>
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.bio.label(class="form-label") }}
+            {{ form.bio(class="form-control", rows="3") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.twitter_url.label(class="form-label") }}
+            {{ form.twitter_url(class="form-control", placeholder="https://twitter.com/kullaniciadi") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.instagram_url.label(class="form-label") }}
+            {{ form.instagram_url(class="form-control", placeholder="https://instagram.com/kullaniciadi") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.youtube_url.label(class="form-label") }}
+            {{ form.youtube_url(class="form-control", placeholder="https://youtube.com/c/kanaladi") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.linkedin_url.label(class="form-label") }}
+            {{ form.linkedin_url(class="form-control", placeholder="https://linkedin.com/in/kullaniciadi") }}
+          </div>
+
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

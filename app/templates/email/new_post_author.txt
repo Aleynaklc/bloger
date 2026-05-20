@@ -1,0 +1,8 @@
+Merhaba {{ author_name }}!
+
+Yeni yazınız "{{ post_title }}" başarıyla yayınlandı.
+
+Yazıyı görmek için buraya tıklayın: {{ post_url }}
+
+Teşekkürler,
+SmartBloger Ekibi

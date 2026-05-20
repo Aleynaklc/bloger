@@ -1,0 +1,68 @@
+<!-- app/templates/edit_post.html -->
+{% extends "base.html" %}
+{% block title %}Yazıyı Düzenle - SmartWrites{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-10">
+    <h3>Yazıyı Düzenle</h3>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control") }}
+      </div>
+      <div class="mb-3">
+        {{ form.body.label(class="form-label") }}
+        {{ form.body(class="form-control", rows=12, id="markdown-editor") }}
+      </div>
+      <div class="mb-3">
+        {{ form.tags_string.label(class="form-label") }}
+        {{ form.tags_string(class="form-control") }}
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          {{ form.project_status.label(class="form-label") }}
+          {{ form.project_status(class="form-select") }}
+        </div>
+        <div class="col-md-6 mb-3">
+          {{ form.status.label(class="form-label") }}
+          {{ form.status(class="form-select") }}
+        </div>
+      </div>
+      <div class="mb-3">
+        {{ form.submit(class="btn btn-primary") }}
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof SimpleMDE !== 'undefined') {
+      const editor = new SimpleMDE({
+        element: document.getElementById("markdown-editor"),
+        spellChecker: true,
+        autosave: { enabled: true, unique_id: "edit_post_autosave_{{ post.id }}" },
+        uploadImage: true,
+        imagePathAbsolute: true,
+        imageUploadFunction: (file, onSuccess, onError) => {
+            const formData = new FormData();
+            formData.append("image", file);
+            const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+
+            fetch('{{ url_for("blog.upload_image") }}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': csrfToken }
+            })
+            .then(response => {
+                if (!response.ok) { throw new Error('Yükleme başarısız.'); }
+                return response.json();
+            })
+            .then(data => { if (data.url) { onSuccess(data.url); } else { onError("Sunucudan URL alınamadı."); } })
+            .catch(error => { onError(error.message); });
+        },
+      });
+    }
+  });
+</script>
+{% endblock %}

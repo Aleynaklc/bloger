@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SmartWrites{% endblock %}
+
+{% block content %}
+  <div class="mb-4 border-bottom">
+    <h1>{{ title }}</h1>
+    <p class="lead">Son 7 gün içinde en çok etkileşim alan fikirler.</p>
+  </div>
+
+  {% if posts %}
+    {% for post in posts %}
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h3 class="card-title h4"><a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="text-decoration-none">{{ post.title }}</a></h3>
+              <div class="card-subtitle mb-2 text-muted small">
+                <a href="{{ url_for('blog.author_profile', user_id=post.author.id) }}" class="text-decoration-none">{{ post.author.name }}</a>
+                &middot; {{ post.created_at.strftime('%d %B %Y') }}
+              </div>
+              <p class="card-text">{{ post.summary or (post.body | striptags | truncate(150)) }}</p>
+              {% if post.tags %}
+                <div class="mb-2">
+                  {% for t in post.tags %}
+                    <a href="{{ url_for('blog.tag_posts', slug=t.slug) }}" class="badge bg-primary text-decoration-none">#{{ t.name }}</a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="text-center ms-4 flex-shrink-0">
+                <div class="display-6">{{ post.trending_score }}</div>
+                <div class="small text-muted">Skor</div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <span class="badge bg-light text-dark me-2">👍 {{ post.liked_by.count() }} Destek</span>
+            <span class="badge bg-light text-dark">💬 {{ post.comments.count() }} Değerlendirme</span>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info">
+      Henüz trend olan bir fikir bulunmuyor.
+    </div>
+  {% endif %}
+
+{% endblock %}
