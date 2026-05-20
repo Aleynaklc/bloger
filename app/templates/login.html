@@ -1,34 +1,48 @@
-<!-- app/templates/login.html -->
 {% extends "base.html" %}
-{% block title %}Giriş - SmartWrites{% endblock %}
+{% block title %}{{ _('Giriş') }} - SmartWrites{% endblock %}
+{% block hero %}{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h3>{{ _('Giriş') }}</h3>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="mb-3">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary" style="width:56px;height:56px;">
+          <i class="bi bi-box-arrow-in-right fs-4"></i>
+        </span>
+      </div>
+      <h1 class="mb-1">{{ _('Tekrar hoş geldin') }}</h1>
+      <p class="text-muted mb-0">{{ _('Hesabına giriş yap ve fikir akışına dön.') }}</p>
+    </div>
+
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
       <div class="mb-3">
-        {{ form.email.label(class="form-label") }}
-        {{ form.email(class="form-control") }}
-        {% for err in form.email.errors %}
-          <div class="text-danger small">{{ err }}</div>
-        {% endfor %}
+        {{ form.email.label(class="form-label fw-semibold") }}
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+          {{ form.email(class="form-control border-start-0 ps-0", placeholder="ornek@email.com") }}
+        </div>
+        {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
       </div>
       <div class="mb-3">
-        {{ form.password.label(class="form-label") }}
-        {{ form.password(class="form-control") }}
-        {% for err in form.password.errors %}
-          <div class="text-danger small">{{ err }}</div>
-        {% endfor %}
-        <div class="text-end mt-1">
-          <a href="{{ url_for('auth.reset_password_request') }}" class="text-decoration-none small">{{ _('Şifremi Unuttum?') }}</a>
+        {{ form.password.label(class="form-label fw-semibold") }}
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-lock text-muted"></i></span>
+          {{ form.password(class="form-control border-start-0 ps-0", placeholder="••••••••") }}
+        </div>
+        {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+        <div class="text-end mt-2">
+          <a href="{{ url_for('auth.reset_password_request') }}" class="small text-decoration-none">{{ _('Şifremi unuttum?') }}</a>
         </div>
       </div>
-      <div class="mb-3">
-        {{ form.submit(class="btn btn-primary") }}
-      </div>
+      {{ form.submit(class="btn btn-primary btn-lg") }}
     </form>
-    <p>{{ _('Hesabın yok mu?') }} <a href="{{ url_for('auth.register') }}">{{ _('Kayıt ol') }}</a></p>
+
+    <p class="text-center text-muted mt-4 mb-0">
+      {{ _('Hesabın yok mu?') }}
+      <a href="{{ url_for('auth.register') }}" class="fw-semibold">{{ _('Kayıt ol') }}</a>
+    </p>
   </div>
 </div>
 {% endblock %}

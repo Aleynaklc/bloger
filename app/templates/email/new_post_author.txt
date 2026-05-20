@@ -1,8 +1,8 @@
-Merhaba {{ author_name }}!
+Merhaba {{ author.name or author.email }}!
 
-Yeni yazınız "{{ post_title }}" başarıyla yayınlandı.
+Yeni yazınız "{{ post.title }}" başarıyla yayınlandı.
 
 Yazıyı görmek için buraya tıklayın: {{ post_url }}
 
 Teşekkürler,
-SmartBloger Ekibi
+SmartWrites Ekibi

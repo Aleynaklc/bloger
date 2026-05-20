@@ -1,0 +1,59 @@
+{# Paylaşılan fikir kartı — posts_list, feed için #}
+<div class="card post-card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+      <h3 class="card-title h5 mb-0 flex-grow-1">
+        <a href="{{ url_for('blog.post_detail', slug=p.slug) }}">{{ p.title }}</a>
+      </h3>
+      {% if p.read_time %}
+        <span class="read-badge">{{ p.read_time }} dk</span>
+      {% endif %}
+      {% if show_score is defined and show_score and p.trending_score is defined %}
+        <div class="trend-score flex-shrink-0">
+          <div class="value">{{ p.trending_score }}</div>
+          <div class="small text-muted">Skor</div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="post-meta mb-3">
+      <a href="{{ url_for('blog.author_profile', user_id=p.author.id) }}">{{ p.author.name or p.author.email }}</a>
+      <span class="mx-1">·</span>
+      <time>{{ p.created_at.strftime('%d %b %Y') }}</time>
+    </div>
+    <p class="card-text text-secondary mb-3">{{ p.summary or (p.body | striptags | truncate(160)) }}</p>
+    {% if p.tags %}
+      <div class="mb-3 d-flex flex-wrap gap-1">
+        {% for t in p.tags %}
+          <a href="{{ url_for('blog.tag_posts', slug=t.slug) }}" class="badge bg-primary tag-badge">#{{ t.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="btn-action-group d-flex align-items-center flex-wrap gap-2">
+      <form action="{{ url_for('blog.like_post', post_id=p.id) }}" method="POST" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1">
+          {% if current_user.is_authenticated and p in current_user.liked_posts %}
+            <i class="bi bi-heart-fill"></i>
+          {% else %}
+            <i class="bi bi-heart"></i>
+          {% endif %}
+          <span>{{ p.liked_by.count() }}</span>
+        </button>
+      </form>
+      <a href="{{ url_for('blog.post_detail', slug=p.slug) }}#comments" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <i class="bi bi-chat-dots"></i>
+        <span>{{ p.comments.count() }}</span>
+      </a>
+      <form action="{{ url_for('blog.bookmark_post', post_id=p.id) }}" method="POST" class="d-inline ms-md-auto">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ _('Kaydet') }}">
+          {% if current_user.is_authenticated and p in current_user.bookmarked_posts %}
+            <i class="bi bi-bookmark-fill"></i>
+          {% else %}
+            <i class="bi bi-bookmark"></i>
+          {% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

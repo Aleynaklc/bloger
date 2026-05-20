@@ -1,44 +1,52 @@
 {% extends "base.html" %}
-
 {% block title %}{{ title }} - SmartWrites{% endblock %}
+{% block hero %}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h3 class="card-title">{{ title }}</h3>
-        <form method="POST" novalidate>
-          {{ form.hidden_tag() }}
-
-          <div class="mb-3">
-            {{ form.bio.label(class="form-label") }}
-            {{ form.bio(class="form-control", rows="3") }}
+    <div class="page-header text-center">
+      <img src="https://www.gravatar.com/avatar/{{ current_user.email|default('')|lower|trim|hashlib_md5 }}?s=80&d=identicon" class="rounded-circle mb-3 avatar-ring" width="80" height="80" alt="">
+      <h1>{{ title }}</h1>
+      <p class="lead mb-0">{{ _('Profil bilgilerin takipçilerine görünür.') }}</p>
+    </div>
+    <div class="card border-0 shadow-sm p-4 p-lg-5">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.bio.label(class="form-label fw-semibold") }}
+          {{ form.bio(class="form-control", rows="3", placeholder=_('Kendini kısaca tanıt')) }}
+        </div>
+        <div class="mb-3">
+          {{ form.twitter_url.label(class="form-label fw-semibold") }}
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-twitter-x"></i></span>
+            {{ form.twitter_url(class="form-control", placeholder="https://twitter.com/...") }}
           </div>
-
-          <div class="mb-3">
-            {{ form.twitter_url.label(class="form-label") }}
-            {{ form.twitter_url(class="form-control", placeholder="https://twitter.com/kullaniciadi") }}
+        </div>
+        <div class="mb-3">
+          {{ form.instagram_url.label(class="form-label fw-semibold") }}
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-instagram"></i></span>
+            {{ form.instagram_url(class="form-control", placeholder="https://instagram.com/...") }}
           </div>
-
-          <div class="mb-3">
-            {{ form.instagram_url.label(class="form-label") }}
-            {{ form.instagram_url(class="form-control", placeholder="https://instagram.com/kullaniciadi") }}
+        </div>
+        <div class="mb-3">
+          {{ form.youtube_url.label(class="form-label fw-semibold") }}
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-youtube"></i></span>
+            {{ form.youtube_url(class="form-control", placeholder="https://youtube.com/...") }}
           </div>
-
-          <div class="mb-3">
-            {{ form.youtube_url.label(class="form-label") }}
-            {{ form.youtube_url(class="form-control", placeholder="https://youtube.com/c/kanaladi") }}
+        </div>
+        <div class="mb-4">
+          {{ form.linkedin_url.label(class="form-label fw-semibold") }}
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-linkedin"></i></span>
+            {{ form.linkedin_url(class="form-control", placeholder="https://linkedin.com/in/...") }}
           </div>
-
-          <div class="mb-3">
-            {{ form.linkedin_url.label(class="form-label") }}
-            {{ form.linkedin_url(class="form-control", placeholder="https://linkedin.com/in/kullaniciadi") }}
-          </div>
-
-          {{ form.submit(class="btn btn-primary") }}
-        </form>
-      </div>
+        </div>
+        {{ form.submit(class="btn btn-primary btn-lg") }}
+      </form>
     </div>
   </div>
 </div>

@@ -5,10 +5,10 @@
     <title>Yeni Yazı Yayınlandı!</title>
 </head>
 <body>
-    <h1>Merhaba {{ author_name }}!</h1>
-    <p>Yeni yazınız <strong>{{ post_title }}</strong> başarıyla yayınlandı.</p>
+    <h1>Merhaba {{ author.name or author.email }}!</h1>
+    <p>Yeni yazınız <strong>{{ post.title }}</strong> başarıyla yayınlandı.</p>
     <p>Yazıyı görüntülemek için <a href="{{ post_url }}">buraya tıklayın</a>.</p>
     <br>
-    <p>Teşekkürler,<br>SmartBloger Ekibi</p>
+    <p>Teşekkürler,<br>SmartWrites Ekibi</p>
 </body>
 </html>

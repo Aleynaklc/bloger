@@ -1,35 +1,48 @@
 {% extends "base.html" %}
-
 {% block title %}{{ title }} - SmartWrites{% endblock %}
+{% block hero %}{% endblock %}
 
 {% block content %}
-<div class="mb-4 border-bottom">
-    <h1>{{ title }}</h1>
+<div class="page-header">
+  <h1><i class="bi bi-bell me-2"></i>{{ title }}</h1>
 </div>
 
-<div class="list-group">
+{% if notifications %}
+  <div class="d-flex flex-column gap-2">
     {% for notification in notifications %}
-        {% set payload = notification.get_payload() %}
-        <div class="list-group-item list-group-item-action {% if not notification.is_read %}list-group-item-primary{% endif %}">
+      {% set payload = notification.get_payload() %}
+      <div class="post-list-item {% if not notification.is_read %}border-primary border-2{% endif %}">
+        <div class="d-flex gap-3 align-items-start">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary flex-shrink-0" style="width:40px;height:40px;">
+            {% if notification.name == 'new_like' %}<i class="bi bi-heart-fill"></i>
+            {% elif notification.name == 'new_comment' %}<i class="bi bi-chat-dots"></i>
+            {% else %}<i class="bi bi-person-plus"></i>{% endif %}
+          </span>
+          <div class="flex-grow-1">
             {% if notification.name == 'new_like' %}
-                <a href="{{ url_for('blog.post_detail', slug=payload.post_slug) }}" class="text-decoration-none text-dark">
-                    {{ _('<strong>%(actor)s</strong>, "<strong>%(title)s</strong>" başlıklı fikrinizi destekledi.', actor=payload.actor_name, title=payload.post_title) | safe }}
-                </a>
+              <a href="{{ url_for('blog.post_detail', slug=payload.post_slug) }}" class="text-decoration-none text-body">
+                {{ _('<strong>%(actor)s</strong>, "<strong>%(title)s</strong>" fikrini destekledi.', actor=payload.actor_name, title=payload.post_title) | safe }}
+              </a>
             {% elif notification.name == 'new_comment' %}
-                <a href="{{ url_for('blog.post_detail', slug=payload.post_slug) }}#comments" class="text-decoration-none text-dark">
-                    {{ _('<strong>%(actor)s</strong>, "<strong>%(title)s</strong>" başlıklı fikrinize bir değerlendirme yazdı.', actor=payload.actor_name, title=payload.post_title) | safe }}
-                </a>
+              <a href="{{ url_for('blog.post_detail', slug=payload.post_slug) }}#comments" class="text-decoration-none text-body">
+                {{ _('<strong>%(actor)s</strong>, "<strong>%(title)s</strong>" fikrine yorum yazdı.', actor=payload.actor_name, title=payload.post_title) | safe }}
+              </a>
             {% elif notification.name == 'new_follower' %}
-                <a href="{{ url_for('blog.author_profile', user_id=payload.actor_id) }}" class="text-decoration-none text-dark">
-                    {{ _('<strong>%(actor)s</strong> sizi takip etmeye başladı.', actor=payload.actor_name) | safe }}
-                </a>
+              <a href="{{ url_for('blog.author_profile', user_id=payload.actor_id) }}" class="text-decoration-none text-body">
+                {{ _('<strong>%(actor)s</strong> seni takip etmeye başladı.', actor=payload.actor_name) | safe }}
+              </a>
             {% endif %}
-            <div class="text-muted small mt-1">
-                {{ notification.timestamp | timestamp_to_pretty_date }}
-            </div>
+            <div class="text-muted small mt-1">{{ notification.timestamp | timestamp_to_pretty_date }}</div>
+          </div>
         </div>
-    {% else %}
-        <div class="alert alert-info">{{ _('Henüz bir bildiriminiz yok.') }}</div>
+      </div>
     {% endfor %}
-</div>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🔔</div>
+    <h4>{{ _('Bildirim yok') }}</h4>
+    <p class="text-muted">{{ _('Yeni etkileşimler burada görünecek.') }}</p>
+  </div>
+{% endif %}
 {% endblock %}

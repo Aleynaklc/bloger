@@ -1,79 +1,77 @@
-# app/__init__.py
-import os
-from flask import Flask, session, request, redirect, url_for
-from .config import Config
-from .extensions import db, migrate, login_manager, jwt, csrf_protect, mail, babel
-from flask_login import current_user
-import arrow
-from datetime import datetime
+"""
+SmartWrites uygulama fabrikası.
 
-def create_app(config_class=None):
-    """
-    Uygulama fabrikası. Config sınıfı verilebilir (test/prod için).
-    """
+Katmanlar:
+  blueprints/  → HTTP (ince controller)
+  services/    → iş kuralları
+  repositories/→ veri erişimi
+  models/      → ORM
+"""
+from __future__ import annotations
+
+import os
+from typing import Type
+
+from flask import Flask, request, session
+
+from .config import Config, get_config
+from .core import (
+    ensure_database_schema,
+    register_blueprints,
+    register_login_handlers,
+    register_template_helpers,
+)
+from .extensions import babel, csrf_protect, db, jwt, login_manager, mail, migrate
+
+# Flask-Migrate model keşfi
+from . import models as _models  # noqa: F401
+
+
+def create_app(config_class: Type[Config] | str | None = None) -> Flask:
     app = Flask(__name__, static_folder="static", template_folder="templates")
 
-    # config yüklemesi (parametre verilmemişse env veya default Config)
-    if config_class:
-        app.config.from_object(config_class)
+    if config_class is None:
+        app.config.from_object(get_config())
+    elif isinstance(config_class, str):
+        app.config.from_object(get_config(config_class))
     else:
-        app.config.from_object(Config)
+        app.config.from_object(config_class)
 
-    def get_locale():
-        if 'language' in session:
-            return session.get('language')
-        # Kullanıcının tarayıcı dilini al, desteklenmiyorsa varsayılana (en) dön
-        return request.accept_languages.best_match(app.config['LANGUAGES'])
+    _init_extensions(app)
 
-    # Extensions init
+    with app.app_context():
+        try:
+            ensure_database_schema()
+        except Exception as e:
+            app.logger.warning("Database schema sync skipped: %s", e)
+
+    register_login_handlers()
+    register_blueprints(app)
+    register_template_helpers(app, _make_locale_selector(app))
+
+    from .cli import register_commands
+    register_commands(app)
+
+    return app
+
+
+def _init_extensions(app: Flask) -> None:
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
     jwt.init_app(app)
     csrf_protect.init_app(app)
     mail.init_app(app)
-    babel.init_app(app, locale_selector=get_locale)
+    babel.init_app(app, locale_selector=_make_locale_selector(app))
 
-    # Blueprints (auth, blog, api) -- import içeride yapılır ki circular import olmasın
-    from .auth.routes import auth_bp
-    from .blog.routes import blog_bp
-    # api blueprint opsiyonel, eğer oluşturduysan import et
-    try:
-        from .api.routes import api_bp # type: ignore
-    except Exception:
-        api_bp = None
 
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(blog_bp, url_prefix="/blog")
-    if api_bp:
-        app.register_blueprint(api_bp, url_prefix="/api")
-        csrf_protect.exempt(api_bp)  # API rotalarını CSRF kontrolünden çıkar
+def _make_locale_selector(app: Flask):
+    def get_locale():
+        if "language" in session:
+            return session.get("language")
+        return request.accept_languages.best_match(app.config["LANGUAGES"])
 
-    # örnek basit index route (isteğe bağlı)
-    @app.route("/")
-    def index():
-        if current_user.is_authenticated:
-            return redirect(url_for('blog.feed'))
-        return redirect(url_for('blog.index'))
+    return get_locale
 
-    @app.context_processor
-    def inject_global_vars():
-        """Injects variables into all templates."""
-        if current_user.is_authenticated:
-            return dict(unread_notification_count=current_user.unread_notification_count())
-        return dict(unread_notification_count=0)
 
-    import hashlib
-    def hashlib_md5(s):
-        if not s:
-          return ""
-        return hashlib.md5(s.encode('utf-8')).hexdigest()
-
-    def timestamp_to_pretty_date(ts):
-        """Converts a Unix timestamp to a human-readable string like '2 hours ago'."""
-        return arrow.get(ts).humanize(locale=get_locale())
-
-    app.jinja_env.filters['hashlib_md5'] = hashlib_md5
-    app.jinja_env.filters['timestamp_to_pretty_date'] = timestamp_to_pretty_date
-
-    return app
+__all__ = ["create_app", "db"]

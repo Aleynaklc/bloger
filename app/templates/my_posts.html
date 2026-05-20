@@ -1,43 +1,55 @@
-<!-- app/templates/my_posts.html -->
 {% if posts.items %}
-  <div class="list-group">
-    {% for p in posts.items %}
-      <div class="list-group-item mb-2">
-        <div class="d-flex justify-content-between">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <h5 class="mb-0">{{ p.title }}</h5>
-              {% if p.project_status == 'idea' %}
-                <span class="badge bg-info fw-normal">💡 Fikir</span>
-              {% elif p.project_status == 'in_progress' %}
-                <span class="badge bg-warning text-dark fw-normal">🛠️ Geliştiriliyor</span>
-              {% elif p.project_status == 'completed' %}
-                <span class="badge bg-success fw-normal">✅ Tamamlandı</span>
-              {% endif %}
-            </div>
-            <small class="text-muted">{{ p.created_at.strftime('%Y-%m-%d') }} • {{ p.status }}</small>
-            <p class="mb-1">{{ p.summary or p.body[:150] ~ ('...' if p.body|length > 150 else '') }}</p>
+  {% for p in posts.items %}
+    <div class="post-list-item">
+      <div class="d-flex flex-wrap justify-content-between gap-3">
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="mb-0 fw-bold">{{ p.title }}</h5>
+            {% if p.project_status == 'idea' %}
+              <span class="badge status-idea fw-normal">💡 {{ _('Fikir') }}</span>
+            {% elif p.project_status == 'in_progress' %}
+              <span class="badge status-progress fw-normal">🛠️ {{ _('Geliştiriliyor') }}</span>
+            {% elif p.project_status == 'completed' %}
+              <span class="badge status-done fw-normal">✅ {{ _('Tamamlandı') }}</span>
+            {% endif %}
+            <span class="badge rounded-pill {% if p.status == 'published' %}bg-success{% else %}bg-secondary{% endif %} bg-opacity-25 text-body">
+              {{ p.status }}
+            </span>
           </div>
-          <div class="text-end">
-            <a href="{{ url_for('blog.post_detail', slug=p.slug) }}" class="btn btn-sm btn-outline-primary mb-1">Görüntüle</a>
-            <a href="{{ url_for('blog.edit_post', post_id=p.id) }}" class="btn btn-sm btn-outline-secondary mb-1">Düzenle</a>
-            <form action="{{ url_for('blog.delete_post', post_id=p.id) }}" method="post" style="display:block;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Silinsin mi?');">Sil</button>
-            </form>
-
-          </div>
+          <p class="text-muted small mb-2"><i class="bi bi-calendar3 me-1"></i>{{ p.created_at.strftime('%d %b %Y') }}</p>
+          <p class="mb-0 text-secondary">{{ p.summary or (p.body | striptags | truncate(120)) }}</p>
+        </div>
+        <div class="d-flex flex-column gap-2 flex-shrink-0">
+          {% if p.status == 'published' %}
+            <a href="{{ url_for('blog.post_detail', slug=p.slug) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>{{ _('Görüntüle') }}</a>
+          {% endif %}
+          <a href="{{ url_for('blog.edit_post', post_id=p.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil me-1"></i>{{ _('Düzenle') }}</a>
+          <form action="{{ url_for('blog.delete_post', post_id=p.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('{{ _('Bu fikir silinsin mi?') }}');">
+              <i class="bi bi-trash me-1"></i>{{ _('Sil') }}
+            </button>
+          </form>
         </div>
       </div>
-    {% endfor %}
-  </div>
+    </div>
+  {% endfor %}
 
-  <nav class="mt-4">
+  <nav class="mt-4" aria-label="Sayfalama">
     <ul class="pagination justify-content-center">
-      <li class="page-item {% if not posts.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=posts.prev_num) }}">Önceki</a></li>
-      <li class="page-item {% if not posts.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=posts.next_num) }}">Sonraki</a></li>
+      <li class="page-item {% if not posts.has_prev %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for(request.endpoint, page=posts.prev_num) }}">{{ _('Önceki') }}</a>
+      </li>
+      <li class="page-item {% if not posts.has_next %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for(request.endpoint, page=posts.next_num) }}">{{ _('Sonraki') }}</a>
+      </li>
     </ul>
   </nav>
 {% else %}
-  <p>Henüz yazın yok.</p>
+  <div class="empty-state">
+    <div class="icon">✍️</div>
+    <h4>{{ _('Henüz fikir paylaşmadın') }}</h4>
+    <p class="text-muted mb-3">{{ _('İlk fikrini oluşturarak ağına katkı sağla.') }}</p>
+    <a href="{{ url_for('blog.create_post') }}" class="btn btn-primary">{{ _('Fikir Oluştur') }}</a>
+  </div>
 {% endif %}

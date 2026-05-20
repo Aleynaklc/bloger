@@ -1,35 +1,49 @@
-<!-- app/templates/register.html -->
 {% extends "base.html" %}
-{% block title %}Kayıt - SmartWrites{% endblock %}
+{% block title %}{{ _('Kayıt') }} - SmartWrites{% endblock %}
+{% block hero %}{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h3>Kayıt Ol</h3>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="mb-3">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary" style="width:56px;height:56px;">
+          <i class="bi bi-person-plus fs-4"></i>
+        </span>
+      </div>
+      <h1 class="mb-1">{{ _('Aramıza katıl') }}</h1>
+      <p class="text-muted mb-0">{{ _('Ücretsiz hesap oluştur ve fikirlerini paylaşmaya başla.') }}</p>
+    </div>
+
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
       <div class="mb-3">
-        {{ form.name.label(class="form-label") }}
-        {{ form.name(class="form-control") }}
-        {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        {{ form.name.label(class="form-label fw-semibold") }}
+        {{ form.name(class="form-control", placeholder=_('Adın Soyadın')) }}
+        {% for err in form.name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
       </div>
       <div class="mb-3">
-        {{ form.email.label(class="form-label") }}
-        {{ form.email(class="form-control") }}
-        {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        {{ form.email.label(class="form-label fw-semibold") }}
+        {{ form.email(class="form-control", placeholder="ornek@email.com") }}
+        {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
       </div>
       <div class="mb-3">
-        {{ form.password.label(class="form-label") }}
-        {{ form.password(class="form-control") }}
-        {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        {{ form.password.label(class="form-label fw-semibold") }}
+        {{ form.password(class="form-control", placeholder=_('En az 6 karakter')) }}
+        {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
       </div>
       <div class="mb-3">
-        {{ form.confirm_password.label(class="form-label") }}
-        {{ form.confirm_password(class="form-control") }}
-        {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        {{ form.confirm_password.label(class="form-label fw-semibold") }}
+        {{ form.confirm_password(class="form-control", placeholder=_('Şifreyi tekrarla')) }}
+        {% for err in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
       </div>
-      <div class="mb-3">{{ form.submit(class="btn btn-success") }}</div>
+      {{ form.submit(class="btn btn-primary btn-lg", value=_('Kayıt Ol')) }}
     </form>
-    <p>Zaten hesabın var mı? <a href="{{ url_for('auth.login') }}">Giriş yap</a></p>
+
+    <p class="text-center text-muted mt-4 mb-0">
+      {{ _('Zaten hesabın var mı?') }}
+      <a href="{{ url_for('auth.login') }}" class="fw-semibold">{{ _('Giriş yap') }}</a>
+    </p>
   </div>
 </div>
 {% endblock %}

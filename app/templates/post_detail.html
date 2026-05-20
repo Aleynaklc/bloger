@@ -1,138 +1,150 @@
-<!-- app/templates/post_detail.html -->
 {% extends "base.html" %}
 {% block title %}{{ post.title or _('Fikir Detayı') }} - SmartWrites{% endblock %}
+{% block hero %}{% endblock %}
+
 {% block content %}
-<div class="row">
-  <div class="col-lg-10">
-    <article class="markdown-body">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 id="post-title" class="mb-0">{{ post.title }}</h1>
-        <button id="translate-btn" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-2">
-          <span id="translate-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-          <span>🌐 {{ _('AI ile Çevir') }}</span>
-        </button>
-      </div>
-      <p class="text-muted">
-        {{ _('Yazar') }}: <a href="{{ url_for('blog.author_profile', user_id=post.author.id) }}" class="text-decoration-none">{{ post.author.name or post.author.email }}</a> |
-        {{ _('Yayın tarihi') }}: {{ post.created_at.strftime('%Y-%m-%d') }} |
-        {{ _('Okuma süresi') }}: {{ post.read_time }} dk
-      </p>
-
-      {% if post.summary %}
-        <blockquote class="border-start ps-3 mb-3" id="post-summary">
-          <strong>{{ _('Özet') }}:</strong> {{ post.summary }}
-        </blockquote>
-      {% endif %}
-
-      <div id="post-body">{{ html | safe }}</div>
-
-      {% if post.tags %}
-        <div class="my-4">
-          {% for t in post.tags %}
-            <a href="{{ url_for('blog.tag_posts', slug=t.slug) }}" class="badge bg-primary text-decoration-none">#{{ t.name }}</a>
-          {% endfor %}
-        </div>
-      {% endif %}
-    </article>
-
-    <div class="mt-4 d-flex align-items-center gap-3 border-top pt-4">
-      {# Like Button #}
-      <form action="{{ url_for('blog.like_post', post_id=post.id) }}" method="POST" class="d-inline">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-outline-danger d-flex align-items-center gap-1">
-              {% if current_user.is_authenticated and post in current_user.liked_posts %}<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart-fill" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/></svg><span>{{ _('Destekten Vazgeç') }}</span>{% else %}<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart" viewBox="0 0 16 16"><path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-1.113 2.175-.239 5.328 2.03 7.588l4.37 4.37a.75.75 0 0 0 1.06 0l4.37-4.37c2.27-2.26 3.143-5.413 2.03-7.588-1.113-2.175-4.2-2.773-5.883-1.003L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"/></svg><span>{{ _('Destekle') }}</span>{% endif %}
-              <span class="badge bg-light text-dark ms-1">{{ post.liked_by.count() }}</span>
-          </button>
-      </form>
-      {# Bookmark Button #}
-      <form action="{{ url_for('blog.bookmark_post', post_id=post.id) }}" method="POST" class="d-inline">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-outline-secondary" title="{{ _('Kaydet') }}">
-              {% if current_user.is_authenticated and post in current_user.bookmarked_posts %}<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bookmark-fill" viewBox="0 0 16 16"><path d="M2 2v13.5a.5.5 0 0 0 .74.439L8 13.069l5.26 2.87A.5.5 0 0 0 14 15.5V2a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>{% else %}<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bookmark" viewBox="0 0 16 16"><path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.777.416L8 13.101l-5.223 2.815A.5.5 0 0 1 2 15.5V2zm2-1a1 1 0 0 0-1 1v12.566l4.723-2.482a.5.5 0 0 1 .554 0L13 14.566V2a1 1 0 0 0-1-1H4z"/></svg>{% endif %}
-          </button>
-      </form>
-      <div class="ms-auto">
-        <a href="{{ request.referrer or url_for('blog.index') }}" class="btn btn-outline-secondary">{{ _('Geri') }}</a>
-        {% if current_user.is_authenticated and current_user.id == post.author_id %}
-          <a href="{{ url_for('blog.edit_post', post_id=post.id) }}" class="btn btn-secondary">{{ _('Düzenle') }}</a>
+<article class="article-card markdown-body mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 id="post-title" class="mb-2 fw-bold">{{ post.title }}</h1>
+      <div class="post-meta d-flex flex-wrap align-items-center gap-2">
+        <a href="{{ url_for('blog.author_profile', user_id=post.author.id) }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+          <img src="https://www.gravatar.com/avatar/{{ post.author.email|default('')|lower|trim|hashlib_md5 }}?s=32&d=identicon" class="rounded-circle" width="32" height="32" alt="">
+          <span>{{ post.author.name or post.author.email }}</span>
+        </a>
+        <span>·</span>
+        <time>{{ post.created_at.strftime('%d %b %Y') }}</time>
+        {% if post.read_time %}
+          <span class="read-badge">{{ post.read_time }} dk okuma</span>
         {% endif %}
       </div>
     </div>
+    <button id="translate-btn" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-2">
+      <span id="translate-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+      <i class="bi bi-translate"></i>
+      <span>{{ _('AI ile Çevir') }}</span>
+    </button>
+  </div>
+
+  {% if post.summary %}
+    <blockquote class="mb-4" id="post-summary">
+      <strong class="text-primary">{{ _('Özet') }}</strong><br>
+      {{ post.summary }}
+    </blockquote>
+  {% endif %}
+
+  <div id="post-body">{{ html | safe }}</div>
+
+  {% if post.tags %}
+    <div class="mt-4 d-flex flex-wrap gap-1">
+      {% for t in post.tags %}
+        <a href="{{ url_for('blog.tag_posts', slug=t.slug) }}" class="badge bg-primary tag-badge">#{{ t.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</article>
+
+<div class="d-flex flex-wrap align-items-center gap-2 border-top pt-4 mb-5">
+  <form action="{{ url_for('blog.like_post', post_id=post.id) }}" method="POST" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-2">
+      {% if current_user.is_authenticated and post in current_user.liked_posts %}
+        <i class="bi bi-heart-fill"></i><span>{{ _('Destekten Vazgeç') }}</span>
+      {% else %}
+        <i class="bi bi-heart"></i><span>{{ _('Destekle') }}</span>
+      {% endif %}
+      <span class="badge bg-light text-dark">{{ post.liked_by.count() }}</span>
+    </button>
+  </form>
+  <form action="{{ url_for('blog.bookmark_post', post_id=post.id) }}" method="POST" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-secondary" title="{{ _('Kaydet') }}">
+      {% if current_user.is_authenticated and post in current_user.bookmarked_posts %}
+        <i class="bi bi-bookmark-fill"></i>
+      {% else %}
+        <i class="bi bi-bookmark"></i>
+      {% endif %}
+    </button>
+  </form>
+  <div class="ms-auto d-flex gap-2">
+    <a href="{{ request.referrer or url_for('blog.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ _('Geri') }}</a>
+    {% if current_user.is_authenticated and current_user.id == post.author_id %}
+      <a href="{{ url_for('blog.edit_post', post_id=post.id) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>{{ _('Düzenle') }}</a>
+    {% endif %}
   </div>
 </div>
 
-<hr class="my-5">
+<section id="comments" class="mb-5">
+  <h3 class="fw-bold mb-4"><i class="bi bi-chat-square-text me-2"></i>{{ _('Değerlendirmeler') }} <span class="text-muted fw-normal">({{ post.comments.count() }})</span></h3>
 
-<section id="comments">
-    <h3 class="mb-4">{{ _('Değerlendirmeler') }} ({{ post.comments.count() }})</h3>
-
-    {# Yorum Formu #}
-    {% if current_user.is_authenticated %}
-        <div class="card bg-light mb-4">
-            <div class="card-body">
-                <form method="POST" action="">
-                    {{ form.hidden_tag() }}
-                    <div class="mb-3">
-                        {{ form.body(class="form-control", rows="3", placeholder=_('Bir değerlendirme bırakın...')) }}
-                    </div>
-                    {{ form.submit(class="btn btn-primary") }}
-                </form>
-            </div>
+  {% if current_user.is_authenticated %}
+    <div class="comment-card mb-4">
+      <form method="POST" action="">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.body(class="form-control", rows="3", placeholder=_('Bir değerlendirme bırakın...')) }}
         </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  {% else %}
+    <div class="alert alert-info d-flex align-items-center gap-2">
+      <i class="bi bi-info-circle"></i>
+      <span>{{ _('Değerlendirme yapmak için') }} <a href="{{ url_for('auth.login', next=request.url) }}" class="alert-link">{{ _('giriş yapın') }}</a>.</span>
+    </div>
+  {% endif %}
+
+  <div class="comment-card">
+    {% for comment in post.comments.all() | sort(attribute='created_at', reverse=True) %}
+      <div class="comment-item d-flex gap-3">
+        <a href="{{ url_for('blog.author_profile', user_id=comment.author.id) }}">
+          <img src="https://www.gravatar.com/avatar/{{ comment.author.email|default('')|lower|trim|hashlib_md5 }}?s=44&d=identicon" class="rounded-circle" width="44" height="44" alt="">
+        </a>
+        <div>
+          <a href="{{ url_for('blog.author_profile', user_id=comment.author.id) }}" class="fw-semibold text-decoration-none text-body">{{ comment.author.name }}</a>
+          <p class="mb-1 mt-1">{{ comment.body }}</p>
+          <time class="text-muted small">{{ comment.created_at.strftime('%d %b %Y') }}</time>
+        </div>
+      </div>
     {% else %}
-        <div class="alert alert-info">
-            {{ _('Değerlendirme yapmak için') }} <a href="{{ url_for('auth.login', next=request.url) }}">{{ _('giriş yapmalısınız') }}</a>.
-        </div>
-    {% endif %}
-
-    {# Yorum Listesi #}
-    {% for comment in post.comments.order_by(Comment.created_at.desc()).all() %}
-        <div class="d-flex mb-4">
-            <div class="flex-shrink-0">
-                <a href="{{ url_for('blog.author_profile', user_id=comment.author.id) }}"><img src="https://www.gravatar.com/avatar/{{ comment.author.email|default('')|lower|trim|hashlib_md5 }}?s=50&d=identicon" class="rounded-circle" alt="avatar"></a>
-            </div>
-            <div class="ms-3">
-                <a href="{{ url_for('blog.author_profile', user_id=comment.author.id) }}" class="fw-bold text-decoration-none text-dark">{{ comment.author.name }}</a>
-                <div>{{ comment.body }}</div>
-                <div class="text-muted small mt-1">{{ comment.created_at.strftime('%d %B %Y') }}</div>
-            </div>
-        </div>
-    {% else %}
-        <p>{{ _('Henüz değerlendirme yapılmamış. İlk değerlendirmeyi siz yapın!') }}</p>
+      <p class="text-muted text-center py-3 mb-0">{{ _('Henüz değerlendirme yok. İlk sen yaz!') }}</p>
     {% endfor %}
+  </div>
 </section>
 
 <input type="hidden" id="csrf_token_translate" value="{{ csrf_token() }}">
+{% endblock %}
 
+{% block scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    const translateBtn = document.getElementById("translate-btn");
-    if(translateBtn) {
-        translateBtn.addEventListener("click", function() {
-            const spinner = document.getElementById("translate-spinner");
-            const csrfToken = document.getElementById("csrf_token_translate").value;
-            
-            translateBtn.disabled = true;
-            spinner.classList.remove("d-none");
-            
-            fetch("{{ url_for('blog.translate_post_api', post_id=post.id) }}", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-                body: JSON.stringify({})
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(data.title) document.getElementById("post-title").innerText = data.title;
-                if(data.summary) document.getElementById("post-summary").innerHTML = `<strong>{{ _('Özet') }}:</strong> ${data.summary}`;
-                if(data.html) document.getElementById("post-body").innerHTML = data.html;
-            })
-            .catch(err => alert("{{ _('Çeviri sırasında bir hata oluştu.') }}"))
-            .finally(() => {
-                translateBtn.disabled = false;
-                spinner.classList.add("d-none");
-            });
-        });
-    }
+  const translateBtn = document.getElementById("translate-btn");
+  if (!translateBtn) return;
+  translateBtn.addEventListener("click", function() {
+    const spinner = document.getElementById("translate-spinner");
+    const csrfToken = document.getElementById("csrf_token_translate").value;
+    translateBtn.disabled = true;
+    spinner.classList.remove("d-none");
+    fetch("{{ url_for('blog.translate_post_api', post_id=post.id) }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.title) document.getElementById("post-title").innerText = data.title;
+      if (data.summary) {
+        const el = document.getElementById("post-summary");
+        if (el) el.innerHTML = `<strong class="text-primary">{{ _('Özet') }}</strong><br>${data.summary}`;
+      }
+      if (data.html) document.getElementById("post-body").innerHTML = data.html;
+    })
+    .catch(() => alert("{{ _('Çeviri sırasında bir hata oluştu.') }}"))
+    .finally(() => {
+      translateBtn.disabled = false;
+      spinner.classList.add("d-none");
+    });
+  });
 });
 </script>
 {% endblock %}

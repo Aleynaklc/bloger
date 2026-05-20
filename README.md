@@ -47,14 +47,18 @@ cp .env.example .env
 
 ### 5. Veritabanını Başlatın
 ```bash
-flask db upgrade
+flask --app run:app init-db
+# veya migration kullanıyorsanız:
+flask --app run:app db upgrade
 ```
 
 ### 6. Uygulamayı Çalıştırın
 ```bash
-flask run
+python run.py
 ```
-Uygulama `http://127.0.0.1:5000` adresinde çalışmaya başlayacaktır.
+Varsayılan adres: `http://127.0.0.1:5001` (macOS'ta 5000 genelde AirPlay tarafından kullanılır).
+
+Mimari ayrıntılar için [ARCHITECTURE.md](ARCHITECTURE.md) dosyasına bakın.
 
 ## 🤝 Katkıda Bulunma
 
